@@ -11,16 +11,18 @@ local function orbs_found_this_run()
     return ComponentGetValue2(wsc, "orbs_found_thisrun")
 end
 
-local spawned_orbs = {}
+-- A pickup may disappear before the game records the orb. Only suppress retries while it is alive.
+local pending_pickups = {}
 
 local function actual_orbs_update(found_orbs)
     local found_local = orbs_found_this_run()
     for _, orb in ipairs(found_orbs) do
-        if table.contains(found_local, orb) or table.contains(spawned_orbs, orb) then
+        local pending = pending_pickups[orb]
+        if table.contains(found_local, orb) or (pending and EntityGetIsAlive(pending)) then
             goto continue
         end
-        table.insert(spawned_orbs, orb)
         local orb_ent = EntityCreateNew()
+        pending_pickups[orb] = orb_ent
         EntityAddTag(orb_ent, "ew_no_enemy_sync")
         EntityAddComponent2(orb_ent, "ItemComponent", {
             enable_orb_hacks = true,
