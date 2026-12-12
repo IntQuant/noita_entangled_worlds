@@ -31,6 +31,8 @@ local function actual_orbs_update(found_orbs)
         EntityAddComponent2(orb_ent, "OrbComponent", {
             orb_id = orb,
         })
+        -- Vanilla orb_pickup.lua iterates storage on first pickup, even for an orb without a card.
+        EntityAddComponent2(orb_ent, "VariableStorageComponent", { name = "ew_synced_orb" })
         EntityAddComponent2(orb_ent, "LuaComponent", {
             script_item_picked_up = "data/scripts/items/orb_pickup.lua",
         })
